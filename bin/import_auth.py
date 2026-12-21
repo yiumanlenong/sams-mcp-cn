@@ -3,7 +3,7 @@
 
 从 stdin 读 JSON：{"auth_token": "...", "uid": "..."}
 写入 ~/.sams-cn/auth.json（0600），不回显凭证值。
-auth_token/uid 的获取方法见 CONNECTOR.md；该路径未经真实账号验证。
+auth_token/uid 的获取方法见项目文档；该路径已于 2026-12-21 真实账号验证通过（Stream 抓山姆 App 的 auth-token+uid 导入后 queryDetail 返回完整详情）；令牌有效期/互踢仍未验证，订单仍未做。
 """
 import json
 import os

@@ -5,7 +5,7 @@
 （关键词「新品」+ 新品标签过滤），含价格与库存；商品详情接口
 queryDetail 匿名返回 AUTH_FAIL，需会员登录态（auth-token + uid），
 可经 bin/import_auth.py 导入到 ~/.sams-cn/auth.json（0600）后使用，
-该路径未经真实账号验证。
+该路径已于 2026-12-21 真实账号验证通过（Stream 抓山姆 App 的 auth-token+uid 导入后 queryDetail 返回完整详情）；令牌有效期/互踢仍未验证，订单仍未做。
 
 只读边界：只调用 getConfig / 门店推荐 / 商品搜索 / 商品详情四个
 查询接口；不下单、不加购、不领券、不改地址/收藏。
@@ -199,7 +199,7 @@ def tool_auth_status(args):
     token, uid = load_auth()
     return {
         "anonymous_search": True,
-        "note": "门店/搜索/新品匿名可用（2026-12-21 实测）；商品详情 queryDetail 匿名返回 AUTH_FAIL，需会员登录态。",
+        "note": "门店/搜索/新品匿名可用（2026-12-21 实测）；商品详情 queryDetail 匿名返回 AUTH_FAIL，导入会员登录态后已实测放行（2026-12-21）。",
         "has_imported_auth": bool(token),
         "has_uid": bool(uid),
         "auth_file": AUTH_PATH,
@@ -279,7 +279,7 @@ def tool_get_product(args):
                 "source": "queryDetail",
                 "spu_id": spu_id,
                 "error": detail_error,
-                "hint": "匿名详情被拒（AUTH_FAIL）。可传 title 走搜索回退，或导入会员登录态（见 CONNECTOR.md）后重试；导入路径未经真实账号验证。",
+                "hint": "详情被拒（AUTH_FAIL，匿名或登录态失效）。可传 title 走搜索回退，或（重新）导入会员登录态后重试；导入路径已于 2026-12-21 真实账号验证通过。",
             }
     # 搜索回退：按标题搜索，优先精确匹配 spu_id
     result = search(title, loc, 1, 20, 0)
@@ -351,7 +351,7 @@ TOOLS = [
     },
     {
         "name": "get_product",
-        "description": "商品详情：先调 queryDetail（匿名实测 AUTH_FAIL，需导入登录态）；传 title 时自动回退到搜索匹配。",
+        "description": "商品详情：先调 queryDetail（匿名 AUTH_FAIL；导入会员登录态后已实测放行，2026-12-21）；传 title 时自动回退到搜索匹配。",
         "inputSchema": {
             "type": "object",
             "properties": {
