@@ -2,7 +2,7 @@
 """山姆会员商店（大陆版）只读 MCP（stdio，零依赖手写 JSON-RPC）。
 
 实测结论（2026-12-21）：小程序通道匿名可查门店、商品搜索、新品
-（关键词「新品」+ 新品标签过滤），含价格与库存；商品详情接口
+（关键词「新品」频道；2026-12-23 起搜索结果不再带新品标签），含价格与库存；商品详情接口
 queryDetail 匿名返回 AUTH_FAIL，需会员登录态（auth-token + uid），
 可经 bin/import_auth.py 导入到 ~/.sams-cn/auth.json（0600）后使用，
 该路径已于 2026-12-21 真实账号验证通过（Stream 抓山姆 App 的 auth-token+uid 导入后 queryDetail 返回完整详情）；令牌有效期/互踢仍未验证，订单仍未做。
@@ -238,14 +238,16 @@ def tool_search_products(args):
 def tool_new_products(args):
     """新品：搜索关键词「新品」，默认只保留带「新品」标签的商品。
 
-    实测（深圳，2026-12-21）：该搜索共 139 条，首页多数带新品标签，
-    个别为礼盒/升级标签，故默认过滤；only_new_tag=false 时原样返回。
+    实测（深圳，2026-12-21）：该搜索共 139 条，首页多数带新品标签。
+    2026-12-23 复测：搜索结果已不再带「新品」标签，标签过滤返回 0 件，
+    故默认 only_new_tag=false，直接用关键词「新品」频道列表；
+    only_new_tag=true 时仍按标签过滤（标签恢复时可用）。
     接口未提供上新时间字段，顺序为搜索默认排序，不声称按上新时间排序。
     """
     loc = resolve_location(args)
     page = int(args.get("page", 1))
     page_size = int(args.get("page_size", 20))
-    only_new = args.get("only_new_tag", True)
+    only_new = args.get("only_new_tag", False)
     # 过滤会缩水，多取一些再截断
     fetch_size = min(50, page_size * 2) if only_new else page_size
     result = search("新品", loc, page, fetch_size, 0)
@@ -335,13 +337,13 @@ TOOLS = [
     },
     {
         "name": "new_products",
-        "description": "新品列表（匿名）：关键词「新品」搜索 + 新品标签过滤，含价格/库存/亮点副标题。无上新时间字段。",
+        "description": "新品列表（匿名）：关键词「新品」频道搜索，含价格/库存/亮点副标题。无上新时间字段。2026-12-23 起搜索结果不再带新品标签，默认不做标签过滤。",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "page": {"type": "integer", "default": 1},
                 "page_size": {"type": "integer", "default": 20},
-                "only_new_tag": {"type": "boolean", "default": True},
+                "only_new_tag": {"type": "boolean", "default": False},
                 "city": {"type": "string", "enum": ["shenzhen", "dongguan"]},
                 "longitude": {"type": "string"},
                 "latitude": {"type": "string"},
