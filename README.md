@@ -39,7 +39,7 @@ POST https://api-sams.walmartmobile.cn/api/v1/sams/goods-portal/spu/queryDetail 
 | `auth_status` | 匿名可用范围、是否已导入登录态（不回显凭证） |
 | `list_stores` | 按城市/经纬度查推荐门店 |
 | `search_products` | 关键词搜索，含价格、单位价、库存、标签、副标题（亮点） |
-| `new_products` | 新品：搜索关键词「新品」并默认只保留带「新品」标签的商品 |
+| `new_products` | 新品：搜索关键词「新品」频道（2026-12-23 起搜索结果不再带「新品」标签，默认不做标签过滤；`only_new_tag=true` 可恢复过滤） |
 | `get_product` | 商品详情；匿名时可传 `title` 回退到搜索精确匹配 |
 
 ## 安装与启动
